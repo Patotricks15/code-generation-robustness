@@ -1,0 +1,25 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "dataset_sha256": "2f2871a15fbc95b6c683043359f4ed8e144c5a1c4f24f25f66bc51f598dfcfb6",
+  "seed": 2026,
+  "max_new_tokens": 384,
+  "conditions": {
+    "original": {
+      "n": 8,
+      "syntax_valid": 8,
+      "entry_point_present": 8,
+      "direct_self_call_detected": 0,
+      "ended_with_eos": 7
+    },
+    "iterative": {
+      "n": 8,
+      "syntax_valid": 8,
+      "entry_point_present": 6,
+      "direct_self_call_detected": 0,
+      "ended_with_eos": 7
+    }
+  },
+  "paired_entry_point_changes": 2,
+  "functional_tests_executed": false
+}

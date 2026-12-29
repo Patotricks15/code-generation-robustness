@@ -55,6 +55,13 @@ def static_analysis(text: str, entry_point: str) -> dict:
             "direct_self_call": direct_call, "syntax_error": None}
 
 
+def has_stop_token(tokens: list[int], eos_ids: int | list[int]) -> bool:
+    ids = {eos_ids} if isinstance(eos_ids, int) else set(eos_ids)
+    if not ids:
+        raise ValueError("Generation configuration has no EOS tokens")
+    return any(token in ids for token in tokens)
+
+
 def infer(items: list[dict], batch_size: int, threads: int, max_tokens: int) -> list[dict]:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -66,6 +73,9 @@ def infer(items: list[dict], batch_size: int, threads: int, max_tokens: int) -> 
     model = AutoModelForCausalLM.from_pretrained(
         MODEL, revision=REVISION, dtype=torch.float32, local_files_only=True
     ).eval()
+    eos_ids = model.generation_config.eos_token_id
+    if eos_ids is None:
+        raise ValueError("Generation configuration has no EOS tokens")
     cases = [{"task_id": item["task_id"], "entry_point": item["entry_point"], "iterative": condition,
               "prompt": make_prompt(item, condition)}
              for item in items for condition in (False, True)]
@@ -82,7 +92,7 @@ def infer(items: list[dict], batch_size: int, threads: int, max_tokens: int) -> 
             decoded = tokenizer.batch_decode(tokens, skip_special_tokens=True)
             for case, ids, text in zip(batch_cases, tokens.tolist(), decoded, strict=True):
                 case["generated_code"] = text
-                case["ended_with_eos"] = tokenizer.eos_token_id in ids
+                case["ended_with_eos"] = has_stop_token(ids, eos_ids)
                 case.update(static_analysis(text, case["entry_point"]))
                 del case["prompt"]
             print(f"{min(start + batch_size, len(cases))}/{len(cases)}", flush=True)
