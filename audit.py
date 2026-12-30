@@ -135,7 +135,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--max-tokens", type=int, default=192)
     parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--threads", type=int, default=3)
     args = parser.parse_args()
     if args.batch_size < 1 or args.threads < 1 or args.max_tokens < 1:
         parser.error("batch size, threads, and max tokens must be positive")

@@ -1,0 +1,59 @@
+{
+  "summary": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "dataset_sha256": "2f2871a15fbc95b6c683043359f4ed8e144c5a1c4f24f25f66bc51f598dfcfb6",
+    "seed": 2027,
+    "max_new_tokens": 192,
+    "conditions": {
+      "original": {
+        "n": 32,
+        "syntax_valid": 27,
+        "entry_point_present": 27,
+        "direct_self_call_detected": 0,
+        "ended_with_eos": 15
+      },
+      "iterative": {
+        "n": 32,
+        "syntax_valid": 23,
+        "entry_point_present": 21,
+        "direct_self_call_detected": 0,
+        "ended_with_eos": 4
+      }
+    },
+    "paired_entry_point_changes": 12,
+    "functional_tests_executed": false
+  },
+  "paired_effects": {
+    "syntax_valid": {
+      "difference": -0.125,
+      "bootstrap_95_percentile": [
+        -0.3125,
+        0.0625
+      ],
+      "improved": 3,
+      "worsened": 7,
+      "unchanged": 22
+    },
+    "entry_point_present": {
+      "difference": -0.1875,
+      "bootstrap_95_percentile": [
+        -0.375,
+        0.0
+      ],
+      "improved": 3,
+      "worsened": 9,
+      "unchanged": 20
+    },
+    "ended_with_eos": {
+      "difference": -0.34375,
+      "bootstrap_95_percentile": [
+        -0.5625,
+        -0.125
+      ],
+      "improved": 3,
+      "worsened": 14,
+      "unchanged": 15
+    }
+  }
+}

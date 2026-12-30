@@ -1,6 +1,7 @@
 import unittest
 
 from audit import has_stop_token, make_prompt, static_analysis, summarize
+from study import derived, paired_effects
 from visualize import paired_matrix
 
 
@@ -43,6 +44,33 @@ class StaticAuditTests(unittest.TestCase):
         self.assertEqual(matrix.tolist(), [[1, 0, 0, 1]])
         with self.assertRaises(ValueError):
             paired_matrix(short, long[:1], "syntax_valid")
+
+    def test_paired_effects_count_directions_and_uncertainty(self):
+        rows = []
+        for task, original, iterative in (("a", False, True), ("b", True, False),
+                                          ("c", True, False)):
+            for condition, value in ((False, original), (True, iterative)):
+                rows.append({"task_id": task, "iterative": condition, "syntax_valid": value,
+                             "entry_point_present": value, "ended_with_eos": value,
+                             "direct_self_call": False})
+        effect = paired_effects(rows, replicates=1000)["syntax_valid"]
+        self.assertAlmostEqual(effect["difference"], -1 / 3)
+        self.assertEqual((effect["improved"], effect["worsened"], effect["unchanged"]), (1, 2, 0))
+        self.assertLessEqual(effect["bootstrap_95_percentile"][0], effect["difference"])
+        self.assertGreaterEqual(effect["bootstrap_95_percentile"][1], effect["difference"])
+
+    def test_derived_excludes_generated_text(self):
+        row = {"task_id": "a", "entry_point": "f", "iterative": False,
+               "syntax_valid": True, "entry_point_present": True, "direct_self_call": False,
+               "ended_with_eos": True, "generated_code": "secret", "syntax_error": "secret"}
+        self.assertNotIn("generated_code", derived([row], 192)[0])
+        self.assertNotIn("syntax_error", derived([row], 192)[0])
+
+    def test_paired_effects_reject_invalid_signals(self):
+        row = {"task_id": "a", "iterative": False, "syntax_valid": "false",
+               "entry_point_present": True, "ended_with_eos": True}
+        with self.assertRaises(ValueError):
+            paired_effects([row])
 
 
 if __name__ == "__main__":
